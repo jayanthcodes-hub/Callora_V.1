@@ -1,0 +1,132 @@
+# Callora Platform & Multilingual Sravani Voice Agent Configuration
+
+company:
+  name: "Callora Growth Solutions"
+  tagline: "AI-Powered Business Automation & Digital Services"
+  agent_name: "Sravani"
+  agent_role: "Senior Client Solutions Advisor"
+  website: "https://callora.local"
+  support_phone: "+91 80 4567 8900"
+  whatsapp_number: "+91 98765 43210"
+  timezone: "Asia/Kolkata"
+
+# Default offerings the AI agent can pitch and qualify leads for
+# Customize these in config/callora.yaml or per-campaign in the dashboard!
+services:
+  - name: "AI Telecalling & Lead Automation"
+    starting_price: "INR 14,999/month"
+    summary: "24/7 multilingual AI voice agents that call Meta & social leads within 30 seconds and sync directly to your CRM."
+  - name: "Performance Marketing & Lead Generation"
+    starting_price: "INR 25,000/month"
+    summary: "End-to-end Meta Ads, Instagram Reels, and Google Search funnels focused on qualified sales appointments."
+  - name: "CRM & WhatsApp Sales Automation"
+    starting_price: "INR 9,999/month"
+    summary: "Automated WhatsApp follow-ups, pipeline tracking, and instant appointment reminders integrated with Zoho, HubSpot, or LeadSquared."
+
+# Voice configuration for Gemini Live (gemini-live-1, v1beta)
+# Note: Do NOT pin a single language_code on Gemini Live so it automatically
+# switches across Tenglish, Hinglish, and all Indian languages mid-call!
+voice:
+  default: "te-in-csagent-5"
+  options:
+    - id: "te-in-csagent-5"
+      label: "Sravani — Telugu / Tenglish Native (Warm Female)"
+      best_for: ["tenglish", "telugu", "english"]
+    - id: "hi-in-csagent-1"
+      label: "Ananya — Hindi / Hinglish Native (Warm Female)"
+      best_for: ["hinglish", "hindi", "english"]
+    - id: "Fola"
+      label: "Fola — Pan-Indian Multilingual Default"
+      best_for: ["auto", "hinglish", "tenglish", "tamil", "kannada", "malayalam", "marathi", "bengali", "gujarati", "punjabi", "english"]
+    - id: "en-in-csagent-1"
+      label: "Diya — Indian English & Code-Mixed"
+      best_for: ["english", "hinglish", "tenglish"]
+
+supported_languages:
+  - code: "auto"
+    name: "Auto-Detect (All Indian Languages)"
+    priority: 1
+  - code: "tenglish"
+    name: "Tenglish (Telugu + English)"
+    priority: 2
+  - code: "hinglish"
+    name: "Hinglish (Hindi + English)"
+    priority: 3
+  - code: "telugu"
+    name: "Telugu (తెలుగు)"
+    priority: 4
+  - code: "hindi"
+    name: "Hindi (हिन्दी)"
+    priority: 5
+  - code: "tanglish"
+    name: "Tanglish (Tamil + English)"
+    priority: 6
+  - code: "kanglish"
+    name: "Kanglish (Kannada + English)"
+    priority: 7
+  - code: "manglish"
+    name: "Manglish (Malayalam + English)"
+    priority: 8
+  - code: "marathi"
+    name: "Marathi (मराठी)"
+    priority: 9
+  - code: "bengali"
+    name: "Bengali (বাংলা)"
+    priority: 10
+  - code: "gujarati"
+    name: "Gujarati (ગુજરાતી)"
+    priority: 11
+  - code: "punjabi"
+    name: "Punjabi (ਪੰਜਾਬੀ)"
+    priority: 12
+  - code: "odia"
+    name: "Odia (ଓଡ଼ିଆ)"
+    priority: 13
+  - code: "assamese"
+    name: "Assamese (অসমীয়া)"
+    priority: 14
+  - code: "urdu"
+    name: "Urdu (اردو)"
+    priority: 15
+  - code: "english_in"
+    name: "Indian English"
+    priority: 16
+
+# Voice Activity Detection (tuned from sravani-voice-agent for Indian phone pacing)
+vad:
+  silence_duration_ms: 600
+  prefix_padding_ms: 150
+
+# TRAI Telecalling Compliance Window (IST)
+calling_window:
+  timezone: "Asia/Kolkata"
+  start_hour: 9
+  end_hour: 21
+  max_retries: 3
+  retry_delay_minutes: 60
+
+custom_vocabulary:
+  - "Callora"
+  - "Sravani"
+  - "Tenglish"
+  - "Hinglish"
+  - "Meta Ads"
+  - "Instagram"
+  - "WhatsApp"
+  - "Zoho"
+  - "HubSpot"
+  - "LeadSquared"
+  - "Salesforce"
+  - "Hyderabad"
+  - "Secunderabad"
+  - "Bengaluru"
+  - "Mumbai"
+  - "Delhi"
+  - "Chennai"
+  - "Pune"
+  - "Kolkata"
+  - "demo"
+  - "quotation"
+  - "callback"
+  - "pricing"
+  - "onboarding"

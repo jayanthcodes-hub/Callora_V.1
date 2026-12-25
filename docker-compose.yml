@@ -1,0 +1,13 @@
+services:
+  callora:
+    build: .
+    container_name: callora-ai-telecaller
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./recordings:/app/recordings
+      - ./logs:/app/logs
+    restart: unless-stopped

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Callora — AI Telecalling & Pan-Indian Voice Agent Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">C</div>
+        <div>
+          <h1>Callora</h1>
+          <p>AI Telecalling OS</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview">
+          <span>📊</span> Mission Control
+        </button>
+        <button class="nav-item" data-view="studio">
+          <span>🎙️</span> Live Voice Studio
+        </button>
+        <button class="nav-item" data-view="leads">
+          <span>🧲</span> Leads & Social Forms
+        </button>
+        <button class="nav-item" data-view="campaigns">
+          <span>🚀</span> Campaigns & Dialer
+        </button>
+        <button class="nav-item" data-view="calls">
+          <span>🎧</span> Calls & Intelligence
+        </button>
+        <button class="nav-item" data-view="integrations">
+          <span>🔗</span> CRM & Webhooks
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="geminiPill">
+          <span class="dot"></span>
+          <span>Checking Gemini...</span>
+        </div>
+        <div class="status-pill" id="dialerPill">
+          <span class="dot"></span>
+          <span>Checking Dialer...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Mission Control</h2>
+          <p id="pageSubtitle" class="muted">Meta & Social Leads → Sravani Multilingual AI Calling → Classification → CRM Sync</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="refreshBtn">↻ Refresh</button>
+          <button class="btn btn-primary" id="quickDemoBtn">⚡ Demo: Meta Lead → AI Call → CRM</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast" hidden></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Leads Captured</span>
+            <strong class="kpi-value" id="kpiTotalLeads">0</strong>
+            <span class="kpi-sub" id="kpiQueuedSub">0 queued for auto-dial</span>
+          </div>
+          <div class="kpi-card accent-green">
+            <span class="kpi-label">Willing / Hot Leads</span>
+            <strong class="kpi-value" id="kpiWilling">0</strong>
+            <span class="kpi-sub">Ready to use services</span>
+          </div>
+          <div class="kpi-card accent-amber">
+            <span class="kpi-label">Diplomatic Clients</span>
+            <strong class="kpi-value" id="kpiDiplomatic">0</strong>
+            <span class="kpi-sub">Nurture + WhatsApp playbook</span>
+          </div>
+          <div class="kpi-card accent-red">
+            <span class="kpi-label">Not Willing / DND</span>
+            <strong class="kpi-value" id="kpiNotWilling">0</strong>
+            <span class="kpi-sub">Disqualified / suppressed</span>
+          </div>
+          <div class="kpi-card accent-blue">
+            <span class="kpi-label">Calls Completed</span>
+            <strong class="kpi-value" id="kpiCalls">0</strong>
+            <span class="kpi-sub" id="kpiAvgScore">Avg score: 0/100</span>
+          </div>
+          <div class="kpi-card accent-purple">
+            <span class="kpi-label">CRM Sync Delivery</span>
+            <strong class="kpi-value" id="kpiCrmRate">0/0</strong>
+            <span class="kpi-sub">Transcript + Summary + Recording</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Caller Categorization Funnel</h3>
+              <span class="badge-soft">Auto-Classified by AI</span>
+            </div>
+            <div id="categoryBars" class="bars-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Lead Sources (Social & Forms)</h3>
+              <span class="badge-soft">Live Webhooks</span>
+            </div>
+            <div id="sourceBars" class="bars-container"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent AI Calls & CRM Pushes</h3>
+            <button class="btn btn-sm btn-ghost" onclick="switchView('calls')">View All Calls →</button>
+          </div>
+          <div id="overviewRecentCalls" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LIVE VOICE STUDIO -->
+      <section id="view-studio" class="view">
+        <div class="studio-layout">
+          <div class="card studio-controls">
+            <div class="card-header">
+              <h3>Sravani Pan-Indian Voice Agent</h3>
+              <span id="voiceStatusBadge" class="badge idle">Ready</span>
+            </div>
+            <p class="muted small">
+              Powered by <strong>Gemini Live 1 (v1beta)</strong> &amp; upgraded from <code>sravani-voice-agent</code>.
+              Speaks <strong>Tenglish</strong>, <strong>Hinglish</strong>, Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi &amp; English with instant mid-call language switching.
+            </p>
+
+            <div class="form-grid">
+              <label>
+                <span>Select Lead (Optional)</span>
+                <select id="studioLeadSelect"><option value="">Ad-hoc Live Test Call</option></select>
+              </label>
+              <label>
+                <span>Language Mode</span>
+                <select id="studioLangSelect"></select>
+              </label>
+              <label>
+                <span>Voice Preset</span>
+                <select id="studioVoiceSelect"></select>
+              </label>
+              <label>
+                <span>Call Direction</span>
+                <select id="studioDirectionSelect">
+                  <option value="outbound">Outbound Telecalling (Sales Pitch)</option>
+                  <option value="inbound">Inbound Reception / Enquiry</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="studio-metrics-bar">
+              <span id="studioLatency">Latency: — ms</span>
+              <span id="studioDetectedLang">Language: Auto</span>
+              <span id="studioCallId">Call: —</span>
+            </div>
+
+            <div id="studioBanner" class="alert-banner" hidden></div>
+
+            <div id="geminiKeySetupCard" class="key-setup-card" hidden>
+              <div class="card-header" style="margin-bottom:6px">
+                <strong>🔑 Connect Gemini Live API Key (Instant — No Restart)</strong>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="small" style="color:#93c5fd">Get Free Key ↗</a>
+              </div>
+              <p class="muted small">Paste your free Google AI Studio key below to unlock native speech-to-speech <strong>Gemini Live 1</strong> — or click <strong>🗣️ Free Mic Mode</strong> below to test right now with zero API key!</p>
+              <div class="key-input-row">
+                <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+                <button class="btn btn-primary btn-sm" id="saveGeminiKeyBtn" type="button">Save &amp; Activate</button>
+              </div>
+            </div>
+
+            <div class="studio-btn-row">
+              <button class="btn btn-primary btn-lg" id="startLiveCallBtn">🎙️ Start Gemini Live Call</button>
+              <button class="btn btn-secondary btn-lg" id="startFreeMicBtn">🗣️ Free Mic Mode (No Key)</button>
+              <button class="btn btn-secondary" id="muteLiveCallBtn" disabled>🔇 Mute</button>
+              <button class="btn btn-danger" id="endLiveCallBtn" disabled>📞 End &amp; Classify</button>
+            </div>
+
+            <div class="divider"></div>
+            <h4>Live Mid-Call Tool Actions</h4>
+            <div id="studioToolFeed" class="tool-feed">
+              <p class="muted small">Autonomous actions (demo bookings, WhatsApp brochures, callbacks, DND) will appear here live.</p>
+            </div>
+          </div>
+
+          <div class="card studio-transcript-card">
+            <div class="card-header">
+              <h3>Live Bilingual Transcript</h3>
+              <span class="badge-soft">Auto-Romanized Tenglish / Hinglish</span>
+            </div>
+            <div id="studioTranscript" class="transcript-box">
+              <div class="empty-state">Click <strong>Start Live Mic Call</strong> and speak in Tenglish, Hinglish, or any Indian language. Use headphones to prevent speaker echo.</div>
+            </div>
+            <div id="studioPostCallBox" class="post-call-result" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LEADS & SOCIAL FORMS -->
+      <section id="view-leads" class="view">
+        <div class="card">
+          <div class="card-header wrap">
+            <h3>Simulate Incoming Social Ad Webhooks</h3>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-secondary" onclick="simulateWebhookLead('meta')">+ Meta Lead Ad (Tenglish)</button>
+              <button class="btn btn-sm btn-secondary" onclick="simulateWebhookLead('instagram')">+ Instagram Reel Form (Hinglish)</button>
+              <button class="btn btn-sm btn-secondary" onclick="simulateWebhookLead('google')">+ Google Ads Form</button>
+              <button class="btn btn-sm btn-secondary" onclick="simulateWebhookLead('linkedin')">+ LinkedIn Lead Gen</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="leadSearchInput" placeholder="Search name, phone, company, city..." />
+            <select id="leadCategoryFilter">
+              <option value="">All Categories</option>
+              <option value="WILLING">Willing (Hot)</option>
+              <option value="DIPLOMATIC">Diplomatic (Nurture)</option>
+              <option value="NOT_WILLING">Not Willing / DND</option>
+              <option value="CALLBACK_REQUESTED">Callback Requested</option>
+              <option value="UNCONTACTED">Uncontacted</option>
+            </select>
+            <select id="leadSourceFilter">
+              <option value="">All Sources</option>
+              <option value="meta_ads">Meta Ads</option>
+              <option value="instagram_ads">Instagram Ads</option>
+              <option value="google_ads">Google Ads</option>
+              <option value="linkedin_ads">LinkedIn Ads</option>
+              <option value="website_form">Website Form</option>
+              <option value="csv_import">CSV Import</option>
+              <option value="manual">Manual</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="openAddLeadBtn">+ Add Lead</button>
+            <label class="btn btn-secondary btn-sm file-btn">
+              ⬆ Import CSV
+              <input type="file" id="csvUploadInput" accept=".csv" hidden />
+            </label>
+          </div>
+          <div id="leadsTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CAMPAIGNS & AUTO-DIALER -->
+      <section id="view-campaigns" class="view">
+        <div class="card dialer-bar">
+          <div>
+            <h3>Automated Calling Engine (Auto-Dialer)</h3>
+            <p class="muted small" id="dialerDetailText">Loading dialer status...</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary" id="toggleDialerBtn">⏸ Pause Dialer</button>
+            <button class="btn btn-primary" id="tickDialerBtn">⚡ Dial Due Queue Now</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Active Campaigns</h3>
+            </div>
+            <div id="campaignsList" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Create Outbound Campaign</h3>
+            </div>
+            <form id="createCampaignForm" class="form-stack">
+              <label><span>Campaign Name</span><input name="name" required placeholder="e.g. Real Estate Hyderabad Meta Leads" /></label>
+              <label><span>Company / Brand Name</span><input name="company_name" placeholder="Callora Growth Solutions" /></label>
+              <div class="form-row-2">
+                <label><span>Agent Name</span><input name="agent_name" value="Sravani" /></label>
+                <label><span>Primary Language</span>
+                  <select name="primary_language">
+                    <option value="auto">Auto-Detect (Pan-Indian)</option>
+                    <option value="tenglish">Tenglish (Telugu + English)</option>
+                    <option value="hinglish">Hinglish (Hindi + English)</option>
+                    <option value="english_in">Indian English</option>
+                  </select>
+                </label>
+              </div>
+              <label><span>Offer / Pricing Summary</span><input name="offer_summary" placeholder="AI Telecalling starting INR 14,999/month" /></label>
+              <label><span>Script & Qualification Instructions</span><textarea name="script_instructions" rows="4" placeholder="Greet warmly, ask about lead volume, handle diplomatic objections..."></textarea></label>
+              <label class="checkbox-row"><input type="checkbox" name="auto_dial_new_leads" checked /> Auto-dial incoming Meta &amp; social leads within 30 seconds</label>
+              <button type="submit" class="btn btn-primary">Create Campaign</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CALL LOGS & AI INTELLIGENCE -->
+      <section id="view-calls" class="view">
+        <div class="card">
+          <div class="card-header wrap">
+            <h3>Call History, Recordings & AI Categorization</h3>
+            <select id="callCategoryFilter">
+              <option value="">All Dispositions</option>
+              <option value="WILLING">Willing (Hot)</option>
+              <option value="DIPLOMATIC">Diplomatic (Playbook)</option>
+              <option value="NOT_WILLING">Not Willing</option>
+              <option value="CALLBACK_REQUESTED">Callback Requested</option>
+            </select>
+          </div>
+          <div id="callsTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: CRM & WEBHOOKS -->
+      <section id="view-integrations" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Inbound Social & Form Webhook Endpoints</h3>
+              <span class="badge-soft">Plug into Meta / Zapier / Make</span>
+            </div>
+            <div id="webhookUrlsBox" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Add Outbound CRM Destination</h3>
+              <span class="badge-soft">Transcript + Summary + Recording</span>
+            </div>
+            <form id="createCrmForm" class="form-stack">
+              <label><span>CRM Name</span><input name="name" required placeholder="e.g. My Zoho CRM / HubSpot / n8n Webhook" /></label>
+              <div class="form-row-2">
+                <label><span>Provider Adapter</span>
+                  <select name="provider">
+                    <option value="generic_webhook">Generic REST Webhook (n8n/Zapier/Custom)</option>
+                    <option value="hubspot">HubSpot CRM</option>
+                    <option value="zoho">Zoho CRM (India)</option>
+                    <option value="leadsquared">LeadSquared (India)</option>
+                    <option value="salesforce">Salesforce</option>
+                    <option value="google_sheets">Google Sheets Webhook</option>
+                  </select>
+                </label>
+                <label><span>API Key / Bearer Token (Optional)</span><input name="api_key" placeholder="Bearer / API key" /></label>
+              </div>
+              <label><span>Endpoint URL</span><input name="endpoint_url" required placeholder="https://your-crm.com/api/callora-webhook" /></label>
+              <label class="checkbox-row"><input type="checkbox" name="auto_push_on_call_end" checked /> Auto-push immediately after every call ends</label>
+              <button type="submit" class="btn btn-primary">Save CRM Target</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Configured CRM Destinations</h3>
+          </div>
+          <div id="crmTargetsWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>CRM Delivery Audit Log</h3>
+            </div>
+            <div id="crmLogsWrap" class="table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Built-in Local Mock CRM Inbox</h3>
+              <span class="badge-soft">Live Received Payloads</span>
+            </div>
+            <div id="mockCrmInboxWrap" class="stack"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD LEAD -->
+  <div id="addLeadModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add New Lead</h3>
+        <button class="icon-btn" onclick="closeModal('addLeadModal')">✕</button>
+      </div>
+      <form id="addLeadForm" class="form-stack">
+        <div class="form-row-2">
+          <label><span>Full Name *</span><input name="full_name" required placeholder="e.g. Karthik Reddy" /></label>
+          <label><span>Phone Number *</span><input name="phone" required placeholder="+91 98765 43210" /></label>
+        </div>
+        <div class="form-row-2">
+          <label><span>Email</span><input name="email" type="email" placeholder="karthik@company.in" /></label>
+          <label><span>Company</span><input name="company" placeholder="Apex Realty Hyderabad" /></label>
+        </div>
+        <div class="form-row-2">
+          <label><span>City</span><input name="city" placeholder="Hyderabad" /></label>
+          <label><span>Preferred Language</span>
+            <select name="preferred_language">
+              <option value="auto">Auto-Detect</option>
+              <option value="tenglish">Tenglish</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="english">Indian English</option>
+            </select>
+          </label>
+        </div>
+        <label><span>Source</span>
+          <select name="source">
+            <option value="meta_ads">Meta Ads</option>
+            <option value="instagram_ads">Instagram Ads</option>
+            <option value="google_ads">Google Ads</option>
+            <option value="linkedin_ads">LinkedIn Ads</option>
+            <option value="website_form">Website Form</option>
+            <option value="manual">Manual</option>
+          </select>
+        </label>
+        <label class="checkbox-row"><input type="checkbox" name="auto_call" checked /> Queue for automated AI calling immediately</label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('addLeadModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CALL DETAIL / DIPLOMATIC PLAYBOOK -->
+  <div id="callDetailModal" class="modal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="callDetailTitle">Call Intelligence</h3>
+        <button class="icon-btn" onclick="closeModal('callDetailModal')">✕</button>
+      </div>
+      <div id="callDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SIMULATE CALL -->
+  <div id="simCallModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Run Automated AI Call Simulation</h3>
+        <button class="icon-btn" onclick="closeModal('simCallModal')">✕</button>
+      </div>
+      <form id="simCallForm" class="form-stack">
+        <input type="hidden" name="lead_id" id="simLeadId" />
+        <p class="muted small" id="simLeadLabel"></p>
+        <label><span>Caller Persona / Outcome Scenario</span>
+          <select name="scenario">
+            <option value="diplomatic">Diplomatic Client ("WhatsApp lo pettandi / Soch ke batata hoon")</option>
+            <option value="willing">Willing / Hot Lead (Books Demo & Pricing)</option>
+            <option value="not_willing">Not Willing / Requests DND</option>
+            <option value="callback">Busy Driving — Callback Requested</option>
+            <option value="auto">Random Realistic Outcome</option>
+          </select>
+        </label>
+        <label><span>Conversation Language</span>
+          <select name="language">
+            <option value="tenglish">Tenglish (Telugu + English)</option>
+            <option value="hinglish">Hinglish (Hindi + English)</option>
+            <option value="english">Indian English</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('simCallModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Run Call → Classify → Push CRM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
